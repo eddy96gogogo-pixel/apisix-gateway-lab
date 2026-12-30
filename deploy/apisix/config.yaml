@@ -19,6 +19,8 @@ deployment:
     timeout: 30
 
 plugins:
+  - gw-auth-log
+  - gw-limit-req
   - key-auth
   - consumer-restriction
   - proxy-rewrite

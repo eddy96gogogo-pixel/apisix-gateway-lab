@@ -72,24 +72,24 @@
   <line x1="352" y1="426" x2="360" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
   <!-- chip 3 consumer-restriction : x=364 -->
-  <rect x="364" y="392" width="148" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
-  <text x="376" y="412" font-size="10.5" font-weight="700" fill="#475569">consumer-restriction</text>
+  <rect x="364" y="392" width="148" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="376" y="412" font-size="10.5" font-weight="700" fill="#065f46">consumer-restriction</text>
   <text x="376" y="427" font-size="9.5" fill="#64748b">priority 2400</text>
-  <text x="376" y="446" font-size="9.5" font-weight="700" fill="#64748b">待实现 · 403</text>
+  <text x="376" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现 · 403</text>
   <line x1="512" y1="426" x2="520" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
   <!-- chip 4 proxy-rewrite : x=524 -->
-  <rect x="524" y="392" width="136" height="68" rx="6" fill="#fffbeb" stroke="#fbbf24"/>
-  <text x="536" y="412" font-size="11" font-weight="700" fill="#92400e">proxy-rewrite</text>
+  <rect x="524" y="392" width="136" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="536" y="412" font-size="11" font-weight="700" fill="#065f46">proxy-rewrite</text>
   <text x="536" y="427" font-size="9.5" fill="#64748b">priority 1008</text>
-  <text x="536" y="446" font-size="9.5" font-weight="700" fill="#b45309">头注入已实现</text>
+  <text x="536" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现</text>
   <line x1="660" y1="426" x2="668" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
   <!-- chip 5 limit-req : x=672 -->
-  <rect x="672" y="392" width="128" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
-  <text x="684" y="412" font-size="11" font-weight="700" fill="#475569">limit-req</text>
+  <rect x="672" y="392" width="128" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="684" y="412" font-size="11" font-weight="700" fill="#065f46">limit-req</text>
   <text x="684" y="427" font-size="9.5" fill="#64748b">priority 1001</text>
-  <text x="684" y="446" font-size="9.5" font-weight="700" fill="#64748b">待实现 · 429</text>
+  <text x="684" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现 · 429</text>
   <line x1="800" y1="426" x2="808" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
 
   <!-- chip 6 prometheus : x=812 -->
@@ -98,9 +98,9 @@
   <text x="824" y="427" font-size="9.5" fill="#64748b">route 指标</text>
   <text x="824" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现</text>
 
-  <text x="84" y="482" font-size="10" fill="#64748b">已实现：cors（OPTIONS 预检 200）· key-auth（X-API-KEY → Consumer）· proxy-rewrite（身份头注入）· prometheus</text>
-  <text x="84" y="500" font-size="10" fill="#64748b">待实现：consumer-restriction 白名单（403）· 路径重写（uri / regex_uri）· limit-req 服务级 QPS（429）</text>
-  <text x="84" y="526" font-size="10" fill="#94a3b8">说明：插件链按 priority 数值从大到小执行，命中后进入下一插件；可短路返回（如 401/403/429）</text>
+  <text x="84" y="482" font-size="10" fill="#64748b">已实现：cors（预检 200）· key-auth（401）· consumer-restriction（白名单 403）· proxy-rewrite（头注入 + 路径重写）</text>
+  <text x="84" y="500" font-size="10" fill="#64748b">　　limit-req（Redis 共享计数 429）· prometheus（指标 :9091）　｜　详细命令与期望输出见 docs/architecture.md 第 5 节</text>
+  <text x="84" y="526" font-size="10" fill="#94a3b8">说明：插件链按 priority 数值从大到小执行；任一插件可短路返回（如 401/403/429），不再进入后续插件与上游</text>
 
   <!-- step 3 forward -->
   <rect x="68" y="560" width="842" height="58" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
@@ -126,19 +126,19 @@
 
   <!-- Layer 4: verification baseline -->
   <rect x="48" y="800" width="882" height="102" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
-  <text x="68" y="824" font-size="12" font-weight="700" fill="#334155">验证基线（P1 已通过冒烟测试）</text>
-  <rect x="68" y="838" width="194" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="82" y="857" font-size="10.5" font-weight="700" fill="#065f46">无 Key / 错 Key → 401</text>
-  <text x="82" y="873" font-size="9.5" fill="#047857">Missing / Invalid API key</text>
-  <rect x="274" y="838" width="198" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="288" y="857" font-size="10.5" font-weight="700" fill="#065f46">正确 Key → 200</text>
-  <text x="288" y="873" font-size="9.5" fill="#047857">user-id / application-id 注入</text>
-  <rect x="484" y="838" width="194" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="498" y="857" font-size="10.5" font-weight="700" fill="#065f46">OPTIONS 预检 → 200</text>
-  <text x="498" y="873" font-size="9.5" fill="#047857">cors 先于 key-auth 应答</text>
-  <rect x="690" y="838" width="220" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="704" y="857" font-size="10.5" font-weight="700" fill="#065f46">Prometheus 查询</text>
-  <text x="704" y="873" font-size="9.5" fill="#047857">apisix_http_status 200 / 401</text>
+  <text x="68" y="824" font-size="12" font-weight="700" fill="#334155">验证基线（P1 已通过 tests/p1_test.sh 与 tests/smoke_test.sh）</text>
+  <circle cx="74" cy="846" r="2.5" fill="#10b981"/>
+  <text x="86" y="850" font-size="10.5" fill="#475569">401：无 Key / 错 Key 拦截（Missing / Invalid API key）</text>
+  <circle cx="474" cy="846" r="2.5" fill="#10b981"/>
+  <text x="486" y="850" font-size="10.5" fill="#475569">200：身份头注入（User-Id / Application-Id）</text>
+  <circle cx="74" cy="866" r="2.5" fill="#10b981"/>
+  <text x="86" y="870" font-size="10.5" fill="#475569">403：未开通项目 outsider 被白名单拦截</text>
+  <circle cx="474" cy="866" r="2.5" fill="#10b981"/>
+  <text x="486" y="870" font-size="10.5" fill="#475569">200：/rewrite/uri → 上游 /inner/echo（uri 重写）</text>
+  <circle cx="74" cy="886" r="2.5" fill="#10b981"/>
+  <text x="86" y="890" font-size="10.5" fill="#475569">429：/limited 12 并发 → 2×200 + 10×429（Redis 计数）</text>
+  <circle cx="474" cy="886" r="2.5" fill="#10b981"/>
+  <text x="486" y="890" font-size="10.5" fill="#475569">regex_uri：/wakeup/license/x → 上游 /license/x</text>
 
   <!-- Sidebar: control plane -->
   <rect x="1010" y="126" width="382" height="272" rx="10" fill="#faf7ff" stroke="#ddd6fe"/>
@@ -195,10 +195,8 @@
 
   <rect x="1034" y="722" width="14" height="14" rx="3" fill="#ecfdf5" stroke="#34d399"/>
   <text x="1058" y="733" font-size="11" fill="#475569">已实现并验证</text>
-  <rect x="1160" y="722" width="14" height="14" rx="3" fill="#fffbeb" stroke="#fbbf24"/>
-  <text x="1184" y="733" font-size="11" fill="#475569">部分实现</text>
-  <rect x="1250" y="722" width="14" height="14" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
-  <text x="1274" y="733" font-size="11" fill="#475569">规划中</text>
+  <rect x="1186" y="722" width="14" height="14" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="1210" y="733" font-size="11" fill="#475569">规划中（P2 插件）</text>
 
   <line x1="1034" y1="760" x2="1074" y2="760" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr-slate)"/>
   <text x="1084" y="764" font-size="11" fill="#475569">同步调用 / 写入</text>
@@ -209,5 +207,5 @@
   <text x="1034" y="808" font-size="10.5" fill="#64748b">· 配置数据只存 etcd；Redis 仅存运行时状态</text>
   <text x="1034" y="826" font-size="10.5" fill="#64748b">· 数据面请求不经过 Admin API</text>
   <text x="1034" y="844" font-size="10.5" fill="#64748b">· 插件按 priority 从高到低执行，可短路</text>
-  <text x="1034" y="862" font-size="10.5" fill="#64748b">· 后续插件：会话亲和 · WS 统计 · 鉴权日志</text>
+  <text x="1034" y="862" font-size="10.5" fill="#64748b">· 后续插件（P2）：会话亲和 · WS 统计 · 鉴权日志</text>
 </svg>
