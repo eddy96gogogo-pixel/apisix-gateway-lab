@@ -50,6 +50,7 @@ put "/routes/${SERVICE_ID}" "{
         \"remove\":[\"X-Consumer-Username\",\"X-Credential-Identifier\"]
       }
     },
+    \"prometheus\":{},
     \"cors\":{
       \"allow_origins\":\"*\",
       \"allow_methods\":\"GET,POST,PUT,DELETE,OPTIONS\",

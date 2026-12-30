@@ -1,0 +1,213 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="940" viewBox="0 0 1400 940" font-family="Inter, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arr-slate" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-violet" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <path d="M0,0 L8,3.5 L0,7 Z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+
+  <rect width="1400" height="940" fill="#ffffff"/>
+
+  <!-- Header -->
+  <text x="48" y="56" font-size="26" font-weight="700" fill="#0f172a">APISIX Gateway Lab — 系统架构图</text>
+  <text x="48" y="82" font-size="12.5" fill="#64748b">开源网关学习项目 · 分层视图：调用方层 / 接入层（网关） / 服务层 / 控制面 / 基础设施</text>
+  <rect x="1156" y="34" width="100" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1206" y="51" font-size="11" text-anchor="middle" fill="#475569">Apache-2.0</text>
+  <rect x="1268" y="34" width="124" height="26" rx="13" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1330" y="51" font-size="11" text-anchor="middle" fill="#475569">阶段 P1 · v0.1</text>
+  <line x1="48" y1="104" x2="1392" y2="104" stroke="#e2e8f0" stroke-width="1"/>
+
+  <!-- Layer 1: clients -->
+  <rect x="48" y="126" width="882" height="86" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="68" y="150" font-size="12" font-weight="700" fill="#334155">调用方层</text>
+  <text x="132" y="150" font-size="9.5" fill="#94a3b8" letter-spacing="1">CLIENTS</text>
+
+  <rect x="68" y="158" width="300" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="84" y="176" font-size="12.5" font-weight="600" fill="#0f172a">业务客户端</text>
+  <text x="84" y="192" font-size="10.5" fill="#64748b">curl · 浏览器 · 后续端侧 SDK</text>
+
+  <rect x="392" y="158" width="260" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+  <text x="408" y="176" font-size="12.5" font-weight="600" fill="#64748b">端侧 / 服务端 SDK（规划）</text>
+  <text x="408" y="192" font-size="10.5" fill="#94a3b8">复用同一网关入口与鉴权</text>
+
+  <line x1="218" y1="202" x2="218" y2="240" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  <text x="228" y="228" font-size="10" fill="#1d4ed8">HTTP :9080 · X-API-KEY</text>
+
+  <!-- Layer 2: gateway -->
+  <rect x="48" y="246" width="882" height="390" rx="10" fill="#f5f9ff" stroke="#bfdbfe"/>
+  <rect x="48" y="246" width="5" height="390" rx="2.5" fill="#2563eb"/>
+  <text x="68" y="274" font-size="14" font-weight="700" fill="#1e3a8a">接入层 · APISIX 网关（数据面 :9080）</text>
+  <rect x="796" y="260" width="114" height="24" rx="12" fill="#dbeafe" stroke="#93c5fd"/>
+  <text x="853" y="276" font-size="10" text-anchor="middle" fill="#1e40af">核心组件</text>
+
+  <!-- route match -->
+  <rect x="68" y="288" width="842" height="44" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="84" y="307" font-size="12" font-weight="700" fill="#1e3a8a">① 路由匹配</text>
+  <text x="190" y="307" font-size="10.5" fill="#1e40af">uri=/echo · methods=GET,POST,PUT,DELETE,OPTIONS · upstream_id=echo-upstream</text>
+  <text x="84" y="323" font-size="10" fill="#64748b">按 uri 命中 Route；未命中返回 404</text>
+
+  <line x1="489" y1="332" x2="489" y2="350" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- plugin pipeline -->
+  <rect x="68" y="356" width="842" height="188" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="84" y="378" font-size="11.5" font-weight="700" fill="#334155">② 插件执行链（priority 从高到低依次执行）</text>
+
+  <!-- chip 1 cors : x=84 -->
+  <rect x="84" y="392" width="128" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="96" y="412" font-size="11" font-weight="700" fill="#065f46">cors</text>
+  <text x="96" y="427" font-size="9.5" fill="#64748b">priority 4000</text>
+  <text x="96" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现</text>
+  <line x1="212" y1="426" x2="220" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- chip 2 key-auth : x=224 -->
+  <rect x="224" y="392" width="128" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="236" y="412" font-size="11" font-weight="700" fill="#065f46">key-auth</text>
+  <text x="236" y="427" font-size="9.5" fill="#64748b">priority 2500</text>
+  <text x="236" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现</text>
+  <line x1="352" y1="426" x2="360" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- chip 3 consumer-restriction : x=364 -->
+  <rect x="364" y="392" width="148" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+  <text x="376" y="412" font-size="10.5" font-weight="700" fill="#475569">consumer-restriction</text>
+  <text x="376" y="427" font-size="9.5" fill="#64748b">priority 2400</text>
+  <text x="376" y="446" font-size="9.5" font-weight="700" fill="#64748b">待实现 · 403</text>
+  <line x1="512" y1="426" x2="520" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- chip 4 proxy-rewrite : x=524 -->
+  <rect x="524" y="392" width="136" height="68" rx="6" fill="#fffbeb" stroke="#fbbf24"/>
+  <text x="536" y="412" font-size="11" font-weight="700" fill="#92400e">proxy-rewrite</text>
+  <text x="536" y="427" font-size="9.5" fill="#64748b">priority 1008</text>
+  <text x="536" y="446" font-size="9.5" font-weight="700" fill="#b45309">头注入已实现</text>
+  <line x1="660" y1="426" x2="668" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- chip 5 limit-req : x=672 -->
+  <rect x="672" y="392" width="128" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+  <text x="684" y="412" font-size="11" font-weight="700" fill="#475569">limit-req</text>
+  <text x="684" y="427" font-size="9.5" fill="#64748b">priority 1001</text>
+  <text x="684" y="446" font-size="9.5" font-weight="700" fill="#64748b">待实现 · 429</text>
+  <line x1="800" y1="426" x2="808" y2="426" stroke="#94a3b8" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+
+  <!-- chip 6 prometheus : x=812 -->
+  <rect x="812" y="392" width="90" height="68" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="824" y="412" font-size="10.5" font-weight="700" fill="#065f46">prometheus</text>
+  <text x="824" y="427" font-size="9.5" fill="#64748b">route 指标</text>
+  <text x="824" y="446" font-size="9.5" font-weight="700" fill="#047857">已实现</text>
+
+  <text x="84" y="482" font-size="10" fill="#64748b">已实现：cors（OPTIONS 预检 200）· key-auth（X-API-KEY → Consumer）· proxy-rewrite（身份头注入）· prometheus</text>
+  <text x="84" y="500" font-size="10" fill="#64748b">待实现：consumer-restriction 白名单（403）· 路径重写（uri / regex_uri）· limit-req 服务级 QPS（429）</text>
+  <text x="84" y="526" font-size="10" fill="#94a3b8">说明：插件链按 priority 数值从大到小执行，命中后进入下一插件；可短路返回（如 401/403/429）</text>
+
+  <!-- step 3 forward -->
+  <rect x="68" y="560" width="842" height="58" rx="8" fill="#ffffff" stroke="#bfdbfe"/>
+  <text x="84" y="582" font-size="12" font-weight="700" fill="#1e3a8a">③ 转发</text>
+  <text x="146" y="582" font-size="10.5" fill="#1e40af">重写后的 path ＋ 注入的身份头（User-Id / Application-Id）→ upstream</text>
+  <text x="84" y="602" font-size="10" fill="#64748b">请求头：隐藏 X-API-KEY，移除 X-Consumer-Username / X-Credential-Identifier</text>
+
+  <line x1="489" y1="636" x2="489" y2="664" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="500" y="656" font-size="10" fill="#475569">HTTP 转发</text>
+
+  <!-- Layer 3: services -->
+  <rect x="48" y="668" width="882" height="108" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="68" y="692" font-size="12" font-weight="700" fill="#334155">服务层 / 上游</text>
+  <text x="172" y="692" font-size="9.5" fill="#94a3b8" letter-spacing="1">UPSTREAM</text>
+
+  <rect x="240" y="704" width="420" height="56" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="450" y="727" font-size="12.5" font-weight="600" text-anchor="middle" fill="#0f172a">mock-upstream :8080</text>
+  <text x="450" y="745" font-size="10.5" text-anchor="middle" fill="#64748b">回显服务：method / path / headers / body（验证身份头与路径重写）</text>
+
+  <rect x="700" y="710" width="200" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-dasharray="5 3"/>
+  <text x="716" y="728" font-size="11.5" font-weight="600" fill="#64748b">其他上游服务</text>
+  <text x="716" y="744" font-size="10" fill="#94a3b8">TTS / 离线授权 API 等（规划）</text>
+
+  <!-- Layer 4: verification baseline -->
+  <rect x="48" y="800" width="882" height="102" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="68" y="824" font-size="12" font-weight="700" fill="#334155">验证基线（P1 已通过冒烟测试）</text>
+  <rect x="68" y="838" width="194" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="82" y="857" font-size="10.5" font-weight="700" fill="#065f46">无 Key / 错 Key → 401</text>
+  <text x="82" y="873" font-size="9.5" fill="#047857">Missing / Invalid API key</text>
+  <rect x="274" y="838" width="198" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="288" y="857" font-size="10.5" font-weight="700" fill="#065f46">正确 Key → 200</text>
+  <text x="288" y="873" font-size="9.5" fill="#047857">user-id / application-id 注入</text>
+  <rect x="484" y="838" width="194" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="498" y="857" font-size="10.5" font-weight="700" fill="#065f46">OPTIONS 预检 → 200</text>
+  <text x="498" y="873" font-size="9.5" fill="#047857">cors 先于 key-auth 应答</text>
+  <rect x="690" y="838" width="220" height="44" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="704" y="857" font-size="10.5" font-weight="700" fill="#065f46">Prometheus 查询</text>
+  <text x="704" y="873" font-size="9.5" fill="#047857">apisix_http_status 200 / 401</text>
+
+  <!-- Sidebar: control plane -->
+  <rect x="1010" y="126" width="382" height="272" rx="10" fill="#faf7ff" stroke="#ddd6fe"/>
+  <rect x="1010" y="126" width="5" height="272" rx="2.5" fill="#7c3aed"/>
+  <text x="1032" y="152" font-size="13" font-weight="700" fill="#5b21b6">控制面 · 配置管理</text>
+  <text x="1144" y="152" font-size="9.5" fill="#a78bfa" letter-spacing="1">CONTROL PLANE</text>
+
+  <rect x="1034" y="166" width="334" height="44" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="1050" y="184" font-size="12" font-weight="600" fill="#4c1d95">配置操作者</text>
+  <text x="1050" y="200" font-size="10.5" fill="#7c3aed">setup.sh · curl · 配置管理项目</text>
+
+  <line x1="1201" y1="210" x2="1201" y2="226" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-violet)"/>
+  <text x="1212" y="222" font-size="9.5" fill="#7c3aed">X-API-KEY: lab-admin-key</text>
+
+  <rect x="1034" y="230" width="334" height="44" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="1050" y="248" font-size="12" font-weight="600" fill="#4c1d95">APISIX Admin API :9180</text>
+  <text x="1050" y="264" font-size="10.5" fill="#7c3aed">PUT /apisix/admin/*（路由 / 消费者 / 凭证）</text>
+
+  <line x1="1201" y1="274" x2="1201" y2="290" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arr-violet)"/>
+  <text x="1212" y="286" font-size="9.5" fill="#7c3aed">写入</text>
+
+  <rect x="1034" y="294" width="334" height="62" rx="8" fill="#ffffff" stroke="#c4b5fd"/>
+  <text x="1050" y="314" font-size="12" font-weight="600" fill="#4c1d95">etcd :2379</text>
+  <text x="1050" y="331" font-size="10.5" fill="#7c3aed">配置存储：Routes · Consumers · Credentials · Upstreams</text>
+  <text x="1050" y="347" font-size="10" fill="#a78bfa">所有网关节点共享同一份配置</text>
+
+  <line x1="1034" y1="325" x2="934" y2="325" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+  <text x="972" y="316" font-size="9.5" text-anchor="middle" fill="#7c3aed">watch 热加载</text>
+
+  <!-- Sidebar: infra -->
+  <rect x="1010" y="418" width="382" height="244" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <text x="1032" y="444" font-size="13" font-weight="700" fill="#334155">状态与数据 · 基础设施</text>
+
+  <rect x="1034" y="456" width="334" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1050" y="476" font-size="12" font-weight="600" fill="#0f172a">Redis :6379</text>
+  <text x="1050" y="493" font-size="10.5" fill="#64748b">limit-req 限流计数（redis policy，多实例共享）</text>
+  <text x="1050" y="509" font-size="10" fill="#94a3b8">后续：会话亲和映射 / WebSocket 并发统计</text>
+
+  <line x1="934" y1="489" x2="1030" y2="489" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <text x="972" y="480" font-size="9.5" text-anchor="middle" fill="#64748b">限流计数</text>
+
+  <rect x="1034" y="546" width="334" height="96" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="1050" y="566" font-size="12" font-weight="600" fill="#0f172a">Prometheus :9090</text>
+  <text x="1050" y="583" font-size="10.5" fill="#64748b">每 15s 抓取 apisix:9091 指标</text>
+  <text x="1050" y="599" font-size="10" fill="#94a3b8">/apisix/prometheus/metrics</text>
+  <text x="1050" y="618" font-size="10" fill="#94a3b8">PromQL：/api/v1/query</text>
+
+  <line x1="934" y1="594" x2="1030" y2="594" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-slate)"/>
+  <text x="972" y="585" font-size="9.5" text-anchor="middle" fill="#64748b">:9091 指标</text>
+
+  <!-- Sidebar: legend -->
+  <rect x="1010" y="682" width="382" height="220" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="1032" y="708" font-size="13" font-weight="700" fill="#334155">图例</text>
+
+  <rect x="1034" y="722" width="14" height="14" rx="3" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="1058" y="733" font-size="11" fill="#475569">已实现并验证</text>
+  <rect x="1160" y="722" width="14" height="14" rx="3" fill="#fffbeb" stroke="#fbbf24"/>
+  <text x="1184" y="733" font-size="11" fill="#475569">部分实现</text>
+  <rect x="1250" y="722" width="14" height="14" rx="3" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 2"/>
+  <text x="1274" y="733" font-size="11" fill="#475569">规划中</text>
+
+  <line x1="1034" y1="760" x2="1074" y2="760" stroke="#64748b" stroke-width="1.4" marker-end="url(#arr-slate)"/>
+  <text x="1084" y="764" font-size="11" fill="#475569">同步调用 / 写入</text>
+  <line x1="1200" y1="760" x2="1240" y2="760" stroke="#7c3aed" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#arr-violet)"/>
+  <text x="1250" y="764" font-size="11" fill="#475569">异步 / watch / 抓取</text>
+
+  <line x1="1034" y1="786" x2="1370" y2="786" stroke="#e2e8f0"/>
+  <text x="1034" y="808" font-size="10.5" fill="#64748b">· 配置数据只存 etcd；Redis 仅存运行时状态</text>
+  <text x="1034" y="826" font-size="10.5" fill="#64748b">· 数据面请求不经过 Admin API</text>
+  <text x="1034" y="844" font-size="10.5" fill="#64748b">· 插件按 priority 从高到低执行，可短路</text>
+  <text x="1034" y="862" font-size="10.5" fill="#64748b">· 后续插件：会话亲和 · WS 统计 · 鉴权日志</text>
+</svg>
