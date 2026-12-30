@@ -1,0 +1,73 @@
+name: gateway-lab
+
+networks:
+  gateway-lab:
+    driver: bridge
+
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.15
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd:2380
+      - --initial-cluster=etcd=http://etcd:2380
+      - --initial-cluster-state=new
+    volumes:
+      - etcd-data:/etcd-data
+    ports:
+      - "2379:2379"
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [gateway-lab]
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    networks: [gateway-lab]
+
+  apisix:
+    image: apache/apisix:3.11.0-debian
+    depends_on:
+      etcd:
+        condition: service_healthy
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ../plugins:/opt/apisix-plugins:ro
+    ports:
+      - "9080:9080"
+      - "9180:9180"
+      - "9091:9091"
+    networks: [gateway-lab]
+
+  mock-upstream:
+    build: ../mock-upstream
+    environment:
+      NODE_NAME: mock-a
+    ports:
+      - "8080:8080"
+    networks: [gateway-lab]
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    networks: [gateway-lab]
+
+volumes:
+  etcd-data:
