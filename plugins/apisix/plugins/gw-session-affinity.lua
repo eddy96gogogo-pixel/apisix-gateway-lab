@@ -7,9 +7,8 @@
 --   draining_nodes (metadata)    : excluded for new sessions, kept for existing ones
 local core         = require("apisix.core")
 local plugin_mod   = require("apisix.plugin")
-local redis_util   = require("apisix.utils.redis")
-local redis_schema = require("apisix.utils.redis-schema")
 local upstream     = require("apisix.upstream")
+local gw_common    = require("apisix.plugins.gw_common")
 local resolver     = core.resolver
 
 local ngx      = ngx
@@ -23,8 +22,6 @@ local type     = type
 
 local plugin_name = "gw-session-affinity"
 local SHARED_DICT = "plugin-limit-req"   -- reuse a predefined shared dict
-
-local redis_props = redis_schema.schema.redis.properties
 
 local metadata_schema = {
     type = "object",
@@ -59,9 +56,7 @@ local schema = {
     required = { "nodes" },
     additionalProperties = false,
 }
-for k, v in pairs(redis_props) do
-    schema.properties[k] = v
-end
+gw_common.add_redis_properties(schema)
 
 local _M = {
     version         = 0.1,
@@ -80,10 +75,7 @@ function _M.check_schema(conf, schema_type)
     if not ok then
         return false, err
     end
-    if conf.policy == "redis" and not conf.redis_host then
-        return false, "redis_host is required when policy is redis"
-    end
-    return true
+    return gw_common.check_redis_policy(conf)
 end
 
 
@@ -99,19 +91,6 @@ if v then
 end
 return v
 ]==]
-
-
-local function get_header(name)
-    local headers = ngx.req.get_headers(0)
-    if type(headers) ~= "table" then
-        return nil
-    end
-    local v = headers[name] or headers[string.lower(name)]
-    if type(v) == "table" then
-        v = v[1]
-    end
-    return v
-end
 
 
 local function get_draining_set()
@@ -161,22 +140,10 @@ local function local_store(conf, key, value)
 end
 
 
-local function redis_keepalive(red, conf)
-    local ok, err = red:set_keepalive(conf.redis_keepalive_timeout or 10000,
-                                      conf.redis_keepalive_pool or 100)
-    if not ok then
-        core.log.warn("gw-session-affinity: set_keepalive failed: ", err)
-    end
-end
-
-
 local function redis_lookup(conf, key)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-    local res, eval_err = red:eval(LOOKUP_SCRIPT, 1, key, conf.session_ttl_ms or 60000)
-    redis_keepalive(red, conf)
+    local res, eval_err = gw_common.redis_eval(conf, LOOKUP_SCRIPT, { key }, {
+        conf.session_ttl_ms or 60000,
+    }, "gw-session-affinity")
     if eval_err then
         return nil, eval_err
     end
@@ -188,12 +155,9 @@ end
 
 
 local function redis_store(conf, key, value)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-    local res, eval_err = red:eval(STORE_SCRIPT, 1, key, value, conf.session_ttl_ms or 60000)
-    redis_keepalive(red, conf)
+    local res, eval_err = gw_common.redis_eval(conf, STORE_SCRIPT, { key }, {
+        value, conf.session_ttl_ms or 60000,
+    }, "gw-session-affinity")
     if eval_err then
         return nil, eval_err
     end
@@ -273,15 +237,9 @@ end
 
 
 function _M.access(conf, ctx)
-    local rid = get_header(conf.hash_header)
-    if not rid or rid == "" then
-        return
-    end
-    local seq = tonumber(get_header(conf.sequence_header))
-    if not seq then
-        return
-    end
-    if conf.skip_seq ~= nil and seq == conf.skip_seq then
+    local rid, seq, is_stream = gw_common.parse_stream(conf, conf.hash_header,
+        conf.sequence_header, conf.skip_seq)
+    if not is_stream then
         return
     end
 

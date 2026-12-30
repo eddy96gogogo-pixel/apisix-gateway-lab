@@ -8,8 +8,7 @@ ADMIN_KEY="${ADMIN_KEY:-lab-admin-key}"
 DEMO_KEY="${DEMO_KEY:-demo-key-123456}"
 OUTSIDER_KEY="${OUTSIDER_KEY:-outsider-key-999}"
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
-pass() { echo "PASS: $*"; }
+source "$(dirname "$0")/lib.sh"
 
 # 1) no key -> 401
 code=$(curl -s -o /dev/null -w '%{http_code}' "${GATEWAY_URL}/echo")

@@ -6,22 +6,18 @@
 --   * local policy (shared dict) for single-node / pre-check use
 --   * supports redis single node via apisix.utils.redis (keepalive pool)
 local core         = require("apisix.core")
-local redis_util   = require("apisix.utils.redis")
-local redis_schema = require("apisix.utils.redis-schema")
 local resty_lock   = require("resty.lock")
+local gw_common    = require("apisix.plugins.gw_common")
 
 local ngx      = ngx
 local math     = math
 local string   = string
 local tonumber = tonumber
-local pairs    = pairs
 local type     = type
 
 local plugin_name = "gw-limit-req"
 local SHARED_DICT = "plugin-limit-req"
 local LOCK_DICT   = "lrucache-lock"
-
-local redis_props = redis_schema.schema.redis.properties
 
 local schema = {
     type = "object",
@@ -44,9 +40,7 @@ local schema = {
     required = { "rates" },
     additionalProperties = false,
 }
-for k, v in pairs(redis_props) do
-    schema.properties[k] = v
-end
+gw_common.add_redis_properties(schema)
 
 local _M = {
     version  = 0.1,
@@ -61,10 +55,7 @@ function _M.check_schema(conf)
     if not ok then
         return false, err
     end
-    if conf.policy == "redis" and not conf.redis_host then
-        return false, "redis_host is required when policy is redis"
-    end
-    return true
+    return gw_common.check_redis_policy(conf)
 end
 
 
@@ -165,28 +156,12 @@ end
 
 
 local function redis_allow(conf, key, rate, capacity)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-
-    local now_ms = string.format("%d", ngx.now() * 1000)
-    local res, eval_err = red:eval(
-        TOKEN_BUCKET_SCRIPT, 1, key,
+    local res, eval_err = gw_common.redis_eval(conf, TOKEN_BUCKET_SCRIPT, { key }, {
         string.format("%.6f", rate),
         string.format("%.6f", capacity),
-        now_ms,
-        conf.key_ttl_ms or 60000
-    )
-
-    local ok, ka_err = red:set_keepalive(
-        conf.redis_keepalive_timeout or 10000,
-        conf.redis_keepalive_pool or 100
-    )
-    if not ok then
-        core.log.warn("gw-limit-req: set_keepalive failed: ", ka_err)
-    end
-
+        string.format("%d", ngx.now() * 1000),
+        conf.key_ttl_ms or 60000,
+    }, "gw-limit-req")
     if eval_err then
         return nil, eval_err
     end

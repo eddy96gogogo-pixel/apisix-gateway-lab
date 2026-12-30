@@ -10,23 +10,13 @@ DEMO_B_KEY="${DEMO_B_KEY:-demo-key-b-222}"
 REDIS_CONTAINER="${REDIS_CONTAINER:-gateway-lab_redis_1}"
 REDIS_DB="${REDIS_DB:-2}"
 
-pass() { echo "PASS: $*"; }
-fail() { echo "FAIL: $*" >&2; exit 1; }
+source "$(dirname "$0")/lib.sh"
 
 req_json() {
   curl -sS -X POST -H "X-API-KEY: ${DEMO_KEY}" -H "Request-Id: ${1}" -H "Sequence-Id: ${2}" "${GATEWAY_URL}/stream"
 }
 node_of() {
   python3 -c 'import json,sys; print(json.load(sys.stdin)["node"])'
-}
-rcli() {
-  docker exec "${REDIS_CONTAINER}" redis-cli -n "${REDIS_DB}" "$@"
-}
-redis_del_pattern() {
-  local pattern="$1" k
-  for k in $(rcli --scan --pattern "$pattern" 2>/dev/null); do
-    rcli del "$k" >/dev/null 2>&1 || true
-  done
 }
 plugin_meta_put() {
   curl -sS -o /dev/null -w '%{http_code}' -X PUT "${ADMIN_URL}/plugin_metadata/gw-session-affinity" \

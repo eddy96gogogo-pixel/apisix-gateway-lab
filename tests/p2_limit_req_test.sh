@@ -10,33 +10,7 @@ DEMO_B_KEY="${DEMO_B_KEY:-demo-key-b-222}"
 REDIS_CONTAINER="${REDIS_CONTAINER:-gateway-lab_redis_1}"
 REDIS_DB="${REDIS_DB:-2}"
 
-pass() { echo "PASS: $*"; }
-fail() { echo "FAIL: $*" >&2; exit 1; }
-
-admin_put() {
-  curl -sS -o /tmp/p2-lr-resp.json -w '%{http_code}' -X PUT "${ADMIN_URL}$1" \
-    -H "X-API-KEY: ${ADMIN_KEY}" -H 'Content-Type: application/json' -d "$2"
-}
-admin_del() {
-  curl -sS -o /dev/null -X DELETE "${ADMIN_URL}$1" -H "X-API-KEY: ${ADMIN_KEY}" || true
-}
-redis_del_pattern() {
-  local pattern="$1" k
-  for k in $(docker exec "$REDIS_CONTAINER" redis-cli -n "$REDIS_DB" --scan --pattern "$pattern" 2>/dev/null); do
-    docker exec "$REDIS_CONTAINER" redis-cli -n "$REDIS_DB" del "$k" >/dev/null 2>&1 || true
-  done
-}
-burst_codes() {
-  local url="$1" key="$2" total="$3" tmp
-  tmp=$(mktemp)
-  for _ in $(seq 1 "$total"); do
-    curl -s -o /dev/null -w '%{http_code}\n' -H "X-API-KEY: ${key}" "$url" >> "$tmp" &
-  done
-  wait
-  sort "$tmp" | uniq -c | tr -s ' '
-  rm -f "$tmp"
-}
-count_code() { echo "$1" | awk -v c="$2" '$2 == c {print $1}' | head -1; }
+source "$(dirname "$0")/lib.sh"
 
 # ---------- 1. per-route thresholds (demo-echo=5, demo-rewrite=1) ----------
 redis_del_pattern 'gw:limit:*'

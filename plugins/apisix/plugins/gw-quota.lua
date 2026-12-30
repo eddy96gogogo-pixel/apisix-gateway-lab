@@ -14,19 +14,15 @@
 -- {scope_id} hash tag so they share one slot in Redis Cluster and one EVAL can
 -- update them atomically.
 local core         = require("apisix.core")
-local redis_util   = require("apisix.utils.redis")
-local redis_schema = require("apisix.utils.redis-schema")
+local gw_common    = require("apisix.plugins.gw_common")
 
 local ngx      = ngx
 local math     = math
 local string   = string
 local tonumber = tonumber
-local pairs    = pairs
 local type     = type
 
 local plugin_name = "gw-quota"
-
-local redis_props = redis_schema.schema.redis.properties
 
 local schema = {
     type = "object",
@@ -49,9 +45,7 @@ local schema = {
     },
     additionalProperties = false,
 }
-for k, v in pairs(redis_props) do
-    schema.properties[k] = v
-end
+gw_common.add_redis_properties(schema)
 
 local _M = {
     version  = 0.1,
@@ -66,10 +60,7 @@ function _M.check_schema(conf)
     if not ok then
         return false, err
     end
-    if conf.policy == "redis" and not conf.redis_host then
-        return false, "redis_host is required when policy is redis"
-    end
-    return true
+    return gw_common.check_redis_policy(conf)
 end
 
 
@@ -156,41 +147,14 @@ return redis.call("ZREM", KEYS[1], ARGV[1])
 ]==]
 
 
-local function get_header(name)
-    local headers = ngx.req.get_headers(0)
-    if type(headers) ~= "table" then
-        return nil
-    end
-    local v = headers[name] or headers[string.lower(name)]
-    if type(v) == "table" then
-        v = v[1]
-    end
-    return v
-end
-
-
-local function redis_keepalive(red, conf)
-    local ok, err = red:set_keepalive(conf.redis_keepalive_timeout or 10000,
-                                      conf.redis_keepalive_pool or 100)
-    if not ok then
-        core.log.warn("gw-quota: set_keepalive failed: ", err)
-    end
-end
-
-
 local function redis_acquire(conf, slot_key, rate_key, dd_key, now_ms, lease_ms, member, dd_ttl_ms, dedupe)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-    local res, eval_err = red:eval(ACQUIRE_SCRIPT, 3,
-        slot_key, rate_key, dd_key,
+    local res, eval_err = gw_common.redis_eval(conf, ACQUIRE_SCRIPT, { slot_key, rate_key, dd_key }, {
         now_ms, lease_ms, member,
         conf.quota or 0,
         string.format("%.6f", conf.rate or 0),
         string.format("%.6f", (conf.rate or 0) + (conf.rate_burst or 0)),
-        dd_ttl_ms, dedupe)
-    redis_keepalive(red, conf)
+        dd_ttl_ms, dedupe,
+    }, "gw-quota")
     if eval_err then
         return nil, eval_err
     end
@@ -199,13 +163,9 @@ end
 
 
 local function redis_renew(conf, slot_key, dd_key, now_ms, lease_ms, member, dd_ttl_ms)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-    local res, eval_err = red:eval(RENEW_SCRIPT, 2, slot_key, dd_key,
-        now_ms, lease_ms, member, dd_ttl_ms)
-    redis_keepalive(red, conf)
+    local res, eval_err = gw_common.redis_eval(conf, RENEW_SCRIPT, { slot_key, dd_key }, {
+        now_ms, lease_ms, member, dd_ttl_ms,
+    }, "gw-quota")
     if eval_err then
         return nil, eval_err
     end
@@ -214,12 +174,7 @@ end
 
 
 local function redis_release(conf, slot_key, member)
-    local red, err = redis_util.new(conf)
-    if not red then
-        return nil, err or "failed to connect redis"
-    end
-    local res, eval_err = red:eval(RELEASE_SCRIPT, 1, slot_key, member)
-    redis_keepalive(red, conf)
+    local res, eval_err = gw_common.redis_eval(conf, RELEASE_SCRIPT, { slot_key }, { member }, "gw-quota")
     if eval_err then
         return nil, eval_err
     end
@@ -294,13 +249,12 @@ end
 
 
 function _M.access(conf, ctx)
-    local upgrade = get_header("Upgrade")
-    local is_ws = upgrade and string.lower(upgrade):find("websocket", 1, true) ~= nil
-
-    local rid = get_header(conf.dedupe_header)
-    local seq = tonumber(get_header(conf.sequence_header))
-    local is_stream = (not is_ws) and rid and rid ~= "" and seq ~= nil
-        and seq ~= (conf.skip_seq or -1)
+    local is_ws = gw_common.is_websocket_upgrade()
+    local rid, _, is_stream = gw_common.parse_stream(conf, conf.dedupe_header,
+        conf.sequence_header, conf.skip_seq)
+    if is_ws then
+        is_stream = false
+    end
 
     local consumer = ctx.consumer_name or "anonymous"
     local route_id = ctx.var.route_id or "na"

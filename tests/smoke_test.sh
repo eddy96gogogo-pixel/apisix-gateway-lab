@@ -8,7 +8,7 @@ ADMIN_KEY="${ADMIN_KEY:-lab-admin-key}"
 API_KEY="${API_KEY:-demo-key-123456}"
 ROUTE_URI="${ROUTE_URI:-/echo}"
 
-fail() { echo "FAIL: $*" >&2; exit 1; }
+source "$(dirname "$0")/lib.sh"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' "${GATEWAY_URL}${ROUTE_URI}")
 [[ "$code" == "401" ]] || fail "expected 401 without key, got $code"

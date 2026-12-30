@@ -5,8 +5,7 @@ set -euo pipefail
 GATEWAY_URL="${GATEWAY_URL:-http://127.0.0.1:9080}"
 CONTAINER="${CONTAINER:-gateway-lab_apisix_1}"
 
-pass() { echo "PASS: $*"; }
-fail() { echo "FAIL: $*" >&2; exit 1; }
+source "$(dirname "$0")/lib.sh"
 
 auth_log_count() {
   docker logs "$CONTAINER" 2>&1 | grep -c 'gw-auth-log: ' || true

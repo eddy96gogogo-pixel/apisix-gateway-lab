@@ -87,6 +87,7 @@ APISIX 网关（数据面）
 | 1001 | `gw-limit-req` | **consumer** / **P2 自研** | 项目×服务差异化 QPS（`rates: {route_id: qps}` 查表，EVAL 令牌桶，`bucket_shards` 分桶） | 已实现并验证 |
 | — | `prometheus` | route / 内置 | 记录 `apisix_http_status` 等指标，经 `:9091` 暴露 | 已实现并验证 |
 
+> 各插件的详细配置项与行为规则见 `plugins/<name>/README.md`（本节只列职责）。
 > 注：已跳过 `gw-header-override`（无业务需求）；原计划的 `gw-ws-conn` 统计能力已合并进 `gw-quota` 的槽位 ZSET（可直接查看活跃连接/会话）。
 
 ### 3.3 示例路由一览（`scripts/setup.sh` 创建）
@@ -110,30 +111,11 @@ APISIX 网关（数据面）
 
 ---
 
-## 4. 现有功能清单
+## 4. 实现状态摘要
 
-### 已实现并验证（P0–P2）
-
-- [x] `docker compose` 一键启动 6 个容器（etcd / redis / apisix / mock-upstream / mock-upstream-b / prometheus）
-- [x] `scripts/setup.sh` 一键写入 Consumer / Credential / Upstream / 6 条 Route（幂等 PUT）
-- [x] 路由转发、API Key 鉴权（401）、白名单（403）、身份头注入、路径重写（uri / regex_uri）、CORS 预检 200
-- [x] 服务级限流 `limit-req`（Redis policy → 429）
-- [x] Prometheus 指标采集与查询（`apisix_http_status`、`apisix_http_requests_total`）
-- [x] **P2 自研插件 4 个**：
-  - `gw-auth-log`：鉴权失败脱敏 JSON 日志（401/403）
-  - `gw-limit-req`：项目×服务差异化 QPS（`rates` 查表 + EVAL 令牌桶 + bucket_shards 分桶）
-  - `gw-session-affinity`：Request-Id 会话粘滞 + draining 优雅下线 + Redis 降级 + 租户隔离 key + DNS 解析缓存
-  - `gw-quota`：租户统一配额（HTTP / 流式会话 / WS 连接共享并发槽位 + 可选令牌桶速率；ZSET 租约；fail_open）
-- [x] mock-upstream 支持 `?sleep=` 慢响应与最小 WebSocket echo（并发/WS 场景验证）
-- [x] 测试脚本：`smoke_test.sh`、`p1_test.sh`、`p2_auth_log_test.sh`、`p2_limit_req_test.sh`、`p2_session_affinity_test.sh`、`p2_quota_test.py`
-- [x] 泄露审计脚本 + GitHub Actions CI（audit + compose 校验）
-- [x] Apache-2.0 LICENSE / NOTICE / README / 架构图 / 流程图 / 本文档
-
-### 待实现（路线图）
-
-- P3：高可用（多 APISIX 实例 + LB + etcd 集群 + HA 测试、跨实例限流/亲和/配额）
-- P4：独立配置项目（另一仓库 `gateway-config`）
-- P5：文档完善、压测与收尾
+- 已实现（P0–P2）：6 容器本地环境、6 条示例路由、4 个自研插件（gw-auth-log / gw-limit-req / gw-session-affinity / gw-quota）、6 个测试脚本、泄露审计 + CI。
+- 待实现：P3 高可用、P4 独立配置项目、P5 压测收尾（见 §8 路线图）。
+- 插件细节见 `plugins/<name>/README.md`；验证命令见 §5 与 `tests/`。
 
 ---
 
@@ -316,7 +298,8 @@ apisix_gateway/
 │   │   ├── gw-auth-log.lua
 │   │   ├── gw-limit-req.lua
 │   │   ├── gw-session-affinity.lua
-│   │   └── gw-quota.lua
+│   │   ├── gw-quota.lua
+│   │   └── gw_common.lua   # 公共模块（header/stream/redis_eval/keepalive）
 │   ├── gw-auth-log/README.md
 │   ├── gw-limit-req/README.md
 │   ├── gw-session-affinity/README.md
@@ -325,6 +308,7 @@ apisix_gateway/
 │   ├── setup.sh                  # 初始化 Consumer / Credential / Upstream / 6 条 Route
 │   └── audit_leaks.sh            # 泄露审计
 ├── tests/
+│   ├── lib.sh                    # 测试公共 helper（pass/fail/rcli/redis_del_pattern/burst_codes）
 │   ├── smoke_test.sh
 │   ├── p1_test.sh
 │   ├── p2_auth_log_test.sh
