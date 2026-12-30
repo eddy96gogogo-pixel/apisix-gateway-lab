@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="230" viewBox="0 0 1200 230" font-family="Inter, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f172a"/>
+      <stop offset="0.55" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#0e7490"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="230" rx="14" fill="url(#bg)"/>
+  <rect width="1200" height="230" rx="14" fill="url(#grid)"/>
+  <circle cx="1090" cy="40" r="120" fill="#38bdf8" opacity="0.08"/>
+  <circle cx="1150" cy="210" r="90" fill="#a78bfa" opacity="0.10"/>
+
+  <text x="56" y="78" font-size="13" letter-spacing="3" fill="#7dd3fc" font-weight="600">APACHE APISIX · HIGH AVAILABILITY · CUSTOM PLUGINS</text>
+  <text x="56" y="132" font-size="44" font-weight="800" fill="#ffffff">APISIX Gateway Lab</text>
+  <text x="56" y="168" font-size="16" fill="#cbd5e1">基于 Apache APISIX 的高可用 API 网关学习项目 · 4 个自研 Lua 插件 · 全链路验证</text>
+
+  <g font-size="12" font-weight="600">
+    <rect x="56" y="186" width="118" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="115" y="203" text-anchor="middle" fill="#e0f2fe">3×APISIX</text>
+    <rect x="182" y="186" width="96" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="230" y="203" text-anchor="middle" fill="#e0f2fe">Nginx LB</text>
+    <rect x="286" y="186" width="108" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="340" y="203" text-anchor="middle" fill="#e0f2fe">3-node etcd</text>
+    <rect x="402" y="186" width="74" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="439" y="203" text-anchor="middle" fill="#e0f2fe">Redis</text>
+    <rect x="484" y="186" width="98" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="533" y="203" text-anchor="middle" fill="#e0f2fe">Prometheus</text>
+    <rect x="590" y="186" width="140" height="26" rx="13" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.25"/>
+    <text x="660" y="203" text-anchor="middle" fill="#e0f2fe">4 custom plugins</text>
+  </g>
+</svg>
