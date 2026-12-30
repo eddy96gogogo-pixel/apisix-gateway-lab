@@ -113,7 +113,7 @@ put "/routes/demo-license" "$(jq -nc --argjson wl "$WL_PROJECT" --argjson ka "$K
 
 LIMIT_REQ=$(jq -nc --arg host "$REDIS_HOST" --argjson port "$REDIS_PORT" --argjson db "$REDIS_DATABASE" \
   --argjson timeout "$REDIS_TIMEOUT" --argjson rate "$LIMIT_RATE" '
-  {rate:$rate, burst:0, key_type:"var", key:"server_addr", nodelay:true, rejected_code:429,
+  {rate:$rate, burst:0, key_type:"var", key:"host", nodelay:true, rejected_code:429,
    policy:"redis", redis_host:$host, redis_port:$port, redis_database:$db, redis_timeout:$timeout}')
 put "/routes/demo-limited" "$(jq -nc --argjson wl "$WL_PROJECT" --argjson ka "$KEY_AUTH" --argjson lr "$LIMIT_REQ" '
   {name:"demo-limited", uri:"/limited", methods:["GET"], upstream_id:"echo-upstream",

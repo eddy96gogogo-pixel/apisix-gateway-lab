@@ -252,12 +252,12 @@ def main():
     ok("Sequence-Id=-1 handled as normal HTTP (slot released after response)")
 
     # 7) redis outage -> degrade fail_open allows request; recovers after redis restart
-    subprocess.run(["docker", "stop", REDIS_CONTAINER], capture_output=True, check=False)
+    subprocess.run(["docker", "pause", REDIS_CONTAINER], capture_output=True, check=False)
     time.sleep(1.0)
     code = http_get("/echo")
     if code != 200:
         fail("fail_open expected 200 during redis outage, got %s" % code)
-    subprocess.run(["docker", "start", REDIS_CONTAINER], capture_output=True, check=False)
+    subprocess.run(["docker", "unpause", REDIS_CONTAINER], capture_output=True, check=False)
     recovered = False
     for _ in range(30):
         try:

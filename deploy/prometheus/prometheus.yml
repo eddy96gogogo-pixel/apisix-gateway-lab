@@ -5,4 +5,12 @@ scrape_configs:
   - job_name: apisix
     metrics_path: /apisix/prometheus/metrics
     static_configs:
-      - targets: ["apisix:9091"]
+      - targets: ["apisix-1:9091"]
+        labels:
+          instance: apisix-1
+      - targets: ["apisix-2:9091"]
+        labels:
+          instance: apisix-2
+      - targets: ["apisix-3:9091"]
+        labels:
+          instance: apisix-3

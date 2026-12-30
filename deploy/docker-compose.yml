@@ -5,27 +5,70 @@ networks:
     driver: bridge
 
 services:
-  etcd:
+  # ---------------- etcd 3-node cluster (quorum = 2) ----------------
+  etcd-1:
     image: quay.io/coreos/etcd:v3.5.15
     command:
       - /usr/local/bin/etcd
-      - --name=etcd
+      - --name=etcd-1
       - --data-dir=/etcd-data
       - --listen-client-urls=http://0.0.0.0:2379
-      - --advertise-client-urls=http://etcd:2379
+      - --advertise-client-urls=http://etcd-1:2379
       - --listen-peer-urls=http://0.0.0.0:2380
-      - --initial-advertise-peer-urls=http://etcd:2380
-      - --initial-cluster=etcd=http://etcd:2380
+      - --initial-advertise-peer-urls=http://etcd-1:2380
+      - --initial-cluster=etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
       - --initial-cluster-state=new
     volumes:
-      - etcd-data:/etcd-data
+      - etcd-1-data:/etcd-data
     ports:
       - "2379:2379"
     healthcheck:
       test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
       interval: 3s
       timeout: 3s
-      retries: 30
+      retries: 40
+    networks: [gateway-lab]
+
+  etcd-2:
+    image: quay.io/coreos/etcd:v3.5.15
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd-2
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd-2:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd-2:2380
+      - --initial-cluster=etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      - --initial-cluster-state=new
+    volumes:
+      - etcd-2-data:/etcd-data
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    networks: [gateway-lab]
+
+  etcd-3:
+    image: quay.io/coreos/etcd:v3.5.15
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd-3
+      - --data-dir=/etcd-data
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://etcd-3:2379
+      - --listen-peer-urls=http://0.0.0.0:2380
+      - --initial-advertise-peer-urls=http://etcd-3:2380
+      - --initial-cluster=etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      - --initial-cluster-state=new
+    volumes:
+      - etcd-3-data:/etcd-data
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
     networks: [gateway-lab]
 
   redis:
@@ -39,20 +82,64 @@ services:
       retries: 20
     networks: [gateway-lab]
 
-  apisix:
+  # ---------------- APISIX: 3 instances sharing etcd cluster ----------------
+  apisix-1:
     image: apache/apisix:3.16.0-debian
     depends_on:
-      etcd:
-        condition: service_healthy
+      etcd-1: { condition: service_healthy }
+      etcd-2: { condition: service_healthy }
+      etcd-3: { condition: service_healthy }
     volumes:
       - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
       - ../plugins:/opt/apisix-plugins:ro
     ports:
-      - "9080:9080"
-      - "9180:9180"
-      - "9091:9091"
+      - "9180:9180"   # Admin API (instance 1)
+      - "9091:9091"   # metrics (instance 1)
     networks: [gateway-lab]
 
+  apisix-2:
+    image: apache/apisix:3.16.0-debian
+    depends_on:
+      etcd-1: { condition: service_healthy }
+      etcd-2: { condition: service_healthy }
+      etcd-3: { condition: service_healthy }
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ../plugins:/opt/apisix-plugins:ro
+    ports:
+      - "9181:9180"   # Admin API (instance 2)
+      - "9092:9091"   # metrics (instance 2)
+    networks: [gateway-lab]
+
+  apisix-3:
+    image: apache/apisix:3.16.0-debian
+    depends_on:
+      etcd-1: { condition: service_healthy }
+      etcd-2: { condition: service_healthy }
+      etcd-3: { condition: service_healthy }
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+      - ../plugins:/opt/apisix-plugins:ro
+    ports:
+      - "9182:9180"   # Admin API (instance 3)
+      - "9093:9091"   # metrics (instance 3)
+    networks: [gateway-lab]
+
+  # ---------------- Load balancer in front of the APISIX cluster ----------------
+  lb:
+    image: nginx:1.27-alpine
+    depends_on:
+      - apisix-1
+      - apisix-2
+      - apisix-3
+    volumes:
+      - ./lb/nginx.conf.template:/etc/nginx/nginx.conf.template:ro
+      - ./lb/40-resolver.sh:/docker-entrypoint.d/40-resolver.sh:ro
+    ports:
+      - "9080:9080"
+    networks: [gateway-lab]
+
+  # ---------------- Upstreams ----------------
   mock-upstream:
     build: ../mock-upstream
     environment:
@@ -78,4 +165,6 @@ services:
     networks: [gateway-lab]
 
 volumes:
-  etcd-data:
+  etcd-1-data:
+  etcd-2-data:
+  etcd-3-data:

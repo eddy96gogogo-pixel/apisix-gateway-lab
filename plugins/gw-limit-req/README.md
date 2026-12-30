@@ -69,3 +69,7 @@ gw:limit:<consumer_name>:<route_id>:pre        # local_precheck 预检桶
 4. **两级限流**：`local_precheck: true` 本地 shared dict 先挡极端突刺，或更高层做本地近似限流；
 5. **降级策略**：`allow_degradation` 按业务取舍（保可用 vs 保限额）；
 6. 容量换算：Redis 分片数 ≈ ceil(业务 QPS × 每请求操作数 ÷ 单分片实测 ops/s × 冗余)。
+
+## 多实例说明
+
+跨实例时 `rates` 与计数 key（`$consumer_name $route_id`）均按租户/服务分桶并写入 Redis，多台 APISIX 共享同一份令牌桶，总量精确；相关 HA 验证见 tests/ha_test.py（HA-4）。

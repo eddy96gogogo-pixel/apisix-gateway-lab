@@ -2,6 +2,11 @@ apisix:
   node_listen: 9080
   enable_ipv6: false
   extra_lua_path: "/opt/apisix-plugins/?.lua"
+  dns_resolver_valid: 1   # cheap DNS cache for lab (container IPs may change on restart)
+
+nginx_config:
+  # Identify which gateway instance served the request (used by HA tests).
+  http_server_configuration_snippet: "add_header X-Apisix-Addr $server_addr always;"
 
 deployment:
   admin:
@@ -14,9 +19,11 @@ deployment:
     enable_admin_ui: true
   etcd:
     host:
-      - "http://etcd:2379"
+      - "http://etcd-1:2379"
+      - "http://etcd-2:2379"
+      - "http://etcd-3:2379"
     prefix: "/apisix"
-    timeout: 30
+    timeout: 5
 
 plugins:
   - gw-auth-log
