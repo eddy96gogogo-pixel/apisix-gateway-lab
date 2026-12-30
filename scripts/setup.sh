@@ -20,6 +20,9 @@ OUTSIDER_API_KEY="${OUTSIDER_API_KEY:-outsider-key-999}"
 TARGET_HOST="${TARGET_HOST:-mock-upstream}"
 TARGET_PORT="${TARGET_PORT:-8080}"
 MOCK_B_TARGET="${MOCK_B_TARGET:-mock-upstream-b:8080}"
+QUOTA_ID="${QUOTA_ID:-quota-demo}"
+QUOTA_APP_ID="${QUOTA_APP_ID:-quota-app}"
+QUOTA_API_KEY="${QUOTA_API_KEY:-quota-key-333}"
 
 LIMIT_RATE="${LIMIT_RATE:-2}"
 REDIS_HOST="${REDIS_HOST:-redis}"
@@ -91,6 +94,33 @@ put "/consumers/${OUTSIDER_ID}" "{\"username\":\"${OUTSIDER_ID}\"}"
 put "/consumers/${OUTSIDER_ID}/credentials/${OUTSIDER_APP_ID}" \
   "{\"plugins\":{\"key-auth\":{\"key\":\"${OUTSIDER_API_KEY}\"}}}"
 
+
+
+
+# quota-demo: unified tenant quota across HTTP / streaming / WebSocket (gw-quota)
+put "/consumers/${QUOTA_ID}" "{
+  \"username\": \"${QUOTA_ID}\",
+  \"plugins\": {
+    \"gw-quota\": {
+      \"quota\": 10,
+      \"session_idle_ttl_ms\": 4000,
+      \"ws_lease_ttl_ms\": 6000,
+      \"http_lease_ttl_ms\": 8000,
+      \"rate\": 0,
+      \"scope\": \"consumer\",
+      \"policy\": \"redis\",
+      \"redis_host\": \"${REDIS_HOST}\",
+      \"redis_port\": ${REDIS_PORT},
+      \"redis_database\": ${REDIS_DATABASE},
+      \"redis_timeout\": 500,
+      \"redis_keepalive_timeout\": 10000,
+      \"redis_keepalive_pool\": 100,
+      \"degrade_policy\": \"fail_open\"
+    }
+  }
+}"
+put "/consumers/${QUOTA_ID}/credentials/${QUOTA_APP_ID}" \
+  "{\"plugins\":{\"key-auth\":{\"key\":\"${QUOTA_API_KEY}\"}}}"
 # --- Upstream -------------------------------------------------------------
 put "/upstreams/echo-upstream" "{
   \"type\":\"roundrobin\",
@@ -106,7 +136,7 @@ put "/routes/demo-echo" "{
   \"upstream_id\":\"echo-upstream\",
   \"plugins\":{
     \"key-auth\":{\"header\":\"X-API-KEY\",\"hide_credentials\":true},
-    \"consumer-restriction\":{\"whitelist\":[\"${PROJECT_ID}\",\"${PROJECT_B_ID}\"]},
+    \"consumer-restriction\":{\"whitelist\":[\"${PROJECT_ID}\",\"${PROJECT_B_ID}\",\"${QUOTA_ID}\"]},
     \"proxy-rewrite\":{
       \"headers\":{
         \"set\":{
@@ -194,7 +224,7 @@ put "/routes/demo-stream" "{
   \"upstream_id\":\"echo-upstream\",
   \"plugins\":{
     \"key-auth\":{\"header\":\"X-API-KEY\",\"hide_credentials\":true},
-    \"consumer-restriction\":{\"whitelist\":[\"${PROJECT_ID}\",\"${PROJECT_B_ID}\"]},
+    \"consumer-restriction\":{\"whitelist\":[\"${PROJECT_ID}\",\"${PROJECT_B_ID}\",\"${QUOTA_ID}\"]},
     \"gw-session-affinity\":{
       \"nodes\":[\"${TARGET_HOST}:${TARGET_PORT}\",\"${MOCK_B_TARGET}\"],
       \"hash_header\":\"Request-Id\",
@@ -212,6 +242,23 @@ put "/routes/demo-stream" "{
       \"degrade_to_local\":true
     },
     \"prometheus\":{}
+  }
+}"
+
+
+
+
+# --- Route 6: WebSocket (gw-quota shared pool demo) ---
+put "/routes/demo-ws" "{
+  \"name\": \"demo-ws\",
+  \"uri\": \"/ws\",
+  \"methods\": [\"GET\"],
+  \"enable_websocket\": true,
+  \"upstream_id\": \"echo-upstream\",
+  \"plugins\": {
+    \"key-auth\": {\"header\": \"X-API-KEY\", \"hide_credentials\": true},
+    \"consumer-restriction\": {\"whitelist\": [\"${PROJECT_ID}\", \"${PROJECT_B_ID}\", \"${QUOTA_ID}\"]},
+    \"prometheus\": {}
   }
 }"
 

@@ -1,128 +1,135 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="920" viewBox="0 0 1400 920" font-family="Inter, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="960" viewBox="0 0 1400 960" font-family="Inter, -apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
   <defs>
-    <marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-      <path d="M0,0 L8,3.5 L0,7 Z" fill="#475569"/>
-    </marker>
-    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-      <path d="M0,0 L8,3.5 L0,7 Z" fill="#2563eb"/>
-    </marker>
-    <marker id="arr-red" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
-      <path d="M0,0 L8,3.5 L0,7 Z" fill="#dc2626"/>
-    </marker>
+    <marker id="arr" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#475569"/></marker>
+    <marker id="arr-blue" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#2563eb"/></marker>
+    <marker id="arr-red" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto"><path d="M0,0 L8,3.5 L0,7 Z" fill="#dc2626"/></marker>
   </defs>
-  <rect width="1400" height="920" fill="#ffffff"/>
+  <rect width="1400" height="960" fill="#ffffff"/>
 
-  <text x="48" y="52" font-size="25" font-weight="700" fill="#0f172a">请求处理完整流程图（P1 核心 + P2 自研插件）</text>
-  <text x="48" y="78" font-size="12.5" fill="#64748b">数据面：路由匹配 → 插件链（priority 从高到低逐个执行，可短路） → 转发上游 → 响应 → log 阶段</text>
-  <line x1="48" y1="96" x2="1352" y2="96" stroke="#e2e8f0"/>
+  <text x="48" y="50" font-size="25" font-weight="700" fill="#0f172a">请求处理完整流程图（P1 核心 + P2 自研插件）</text>
+  <text x="48" y="76" font-size="12.5" fill="#64748b">数据面：路由匹配 → 插件链（priority 从高到低逐个执行，可短路） → 转发上游 → 响应 → log 阶段</text>
+  <line x1="48" y1="94" x2="1352" y2="94" stroke="#e2e8f0"/>
 
-  <!-- 主体列 x=120..600 -->
-  <rect x="120" y="112" width="480" height="48" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
-  <text x="360" y="132" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0c4a6e">客户端请求 HTTP :9080（携带 X-API-KEY）</text>
-  <text x="360" y="149" font-size="10" text-anchor="middle" fill="#075985">curl / 浏览器 / 后续 SDK</text>
-  <line x1="360" y1="160" x2="360" y2="174" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <rect x="120" y="110" width="480" height="48" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/>
+  <text x="360" y="130" font-size="12.5" font-weight="700" text-anchor="middle" fill="#0c4a6e">客户端请求 HTTP :9080（携带 X-API-KEY）</text>
+  <text x="360" y="147" font-size="10" text-anchor="middle" fill="#075985">普通 HTTP · 流式 HTTP（Request-Id / Sequence-Id）· WebSocket（Upgrade: websocket）</text>
+  <line x1="360" y1="158" x2="360" y2="172" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
 
-  <rect x="120" y="176" width="480" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="138" y="196" font-size="12" font-weight="700" fill="#0f172a">① 路由匹配</text>
-  <text x="138" y="214" font-size="10.5" fill="#475569">按 uri / methods 选 route（如 /echo） → 得到 route_id 与插件配置</text>
+  <rect x="120" y="174" width="480" height="52" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="138" y="194" font-size="12" font-weight="700" fill="#0f172a">① 路由匹配</text>
+  <text x="138" y="212" font-size="10.5" fill="#475569">按 uri / methods 选 route（/echo /stream /ws /rewrite/uri /wakeup/license/* /limited）且完成升级握手识别</text>
+  <line x1="600" y1="200" x2="656" y2="200" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="660" y="176" width="380" height="48" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="676" y="196" font-size="11.5" font-weight="700" fill="#334155">404 未匹配路由</text>
+  <text x="676" y="212" font-size="10" fill="#64748b">不进入插件链</text>
+  <line x1="360" y1="226" x2="360" y2="244" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
 
-  <!-- 404 branch -->
-  <line x1="600" y1="202" x2="656" y2="202" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
-  <rect x="660" y="178" width="340" height="48" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-  <text x="676" y="198" font-size="11.5" font-weight="700" fill="#334155">404 未匹配路由</text>
-  <text x="676" y="214" font-size="10" fill="#64748b">不进入插件链</text>
+  <rect x="120" y="246" width="480" height="500" rx="10" fill="#f5f9ff" stroke="#bfdbfe"/>
+  <text x="138" y="270" font-size="12" font-weight="700" fill="#1e3a8a">② 插件链（priority 从高到低；任一插件可短路返回）</text>
 
-  <line x1="360" y1="228" x2="360" y2="246" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <!-- row 1 cors -->
+  <rect x="138" y="286" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="309" font-size="11" font-weight="700" fill="#065f46">cors（4000）</text>
+  <text x="300" y="309" font-size="10" fill="#047857">CORS 预检直接 200；正式请求补 Access-Control-* 响应头</text>
+  <line x1="582" y1="304" x2="656" y2="304" stroke="#475569" stroke-width="1.3" marker-end="url(#arr)"/>
+  <rect x="660" y="284" width="380" height="40" rx="8" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="676" y="302" font-size="11" font-weight="700" fill="#065f46">OPTIONS 预检 → 直接 200 返回</text>
+  <text x="676" y="317" font-size="9.5" fill="#047857">不执行后续插件；log 阶段仍执行</text>
 
-  <!-- plugin chain container -->
-  <rect x="120" y="248" width="480" height="428" rx="10" fill="#f5f9ff" stroke="#bfdbfe"/>
-  <text x="138" y="272" font-size="12" font-weight="700" fill="#1e3a8a">② 插件链（priority 从高到低；任一插件可短路返回）</text>
+  <!-- row 2 gw-auth-log -->
+  <rect x="138" y="330" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="353" font-size="11" font-weight="700" fill="#065f46">gw-auth-log（3000）★P2</text>
+  <text x="340" y="353" font-size="10" fill="#047857">rewrite 阶段脱敏快照；log 阶段仅 401/403 输出 JSON</text>
 
-  <!-- step rows -->
-  <rect x="138" y="288" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="311" font-size="11" font-weight="700" fill="#065f46">cors（4000）</text>
-  <text x="300" y="311" font-size="10" fill="#047857">CORS 预检直接 200；正式请求补 Access-Control-* 响应头</text>
-  <line x1="582" y1="306" x2="656" y2="306" stroke="#475569" stroke-width="1.3" marker-end="url(#arr)"/>
-  <rect x="660" y="286" width="380" height="40" rx="8" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="676" y="304" font-size="11" font-weight="700" fill="#065f46">OPTIONS 预检 → 直接 200 返回</text>
-  <text x="676" y="319" font-size="9.5" fill="#047857">不执行后续插件；log 阶段仍执行</text>
+  <!-- row 3 key-auth -->
+  <rect x="138" y="374" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="397" font-size="11" font-weight="700" fill="#065f46">key-auth（2500）</text>
+  <text x="300" y="397" font-size="10" fill="#047857">X-API-KEY → Credential → Consumer；hide_credentials</text>
+  <line x1="582" y1="392" x2="656" y2="392" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <rect x="660" y="372" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="676" y="390" font-size="11" font-weight="700" fill="#991b1b">401 Missing / Invalid API key</text>
+  <text x="676" y="405" font-size="9.5" fill="#b91c1c">log 阶段由 gw-auth-log 输出脱敏 JSON</text>
 
-  <rect x="138" y="332" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="355" font-size="11" font-weight="700" fill="#065f46">gw-auth-log（3000）★P2</text>
-  <text x="340" y="355" font-size="10" fill="#047857">rewrite 阶段对请求做脱敏快照（不改请求）</text>
+  <!-- row 4 consumer-restriction -->
+  <rect x="138" y="418" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="441" font-size="11" font-weight="700" fill="#065f46">consumer-restriction（2400）</text>
+  <text x="372" y="441" font-size="10" fill="#047857">白名单：项目是否开通该服务</text>
+  <line x1="582" y1="436" x2="656" y2="436" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <rect x="660" y="416" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="676" y="434" font-size="11" font-weight="700" fill="#991b1b">403 The consumer_name is forbidden</text>
+  <text x="676" y="449" font-size="9.5" fill="#b91c1c">log 阶段由 gw-auth-log 输出（含 consumer 信息）</text>
 
-  <rect x="138" y="376" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="399" font-size="11" font-weight="700" fill="#065f46">key-auth（2500）</text>
-  <text x="300" y="399" font-size="10" fill="#047857">X-API-KEY → Credential → Consumer；hide_credentials</text>
-  <line x1="582" y1="394" x2="656" y2="394" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
-  <rect x="660" y="374" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="676" y="392" font-size="11" font-weight="700" fill="#991b1b">401 Missing / Invalid API key</text>
-  <text x="676" y="407" font-size="9.5" fill="#b91c1c">log 阶段由 gw-auth-log 输出脱敏 JSON</text>
+  <!-- row 5 proxy-rewrite -->
+  <rect x="138" y="462" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="485" font-size="11" font-weight="700" fill="#065f46">proxy-rewrite（1008）</text>
+  <text x="320" y="485" font-size="10" fill="#047857">身份头 User-Id / Application-Id；uri / regex_uri 重写</text>
 
-  <rect x="138" y="420" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="443" font-size="11" font-weight="700" fill="#065f46">consumer-restriction（2400）</text>
-  <text x="372" y="443" font-size="10" fill="#047857">白名单：项目是否开通该服务</text>
-  <line x1="582" y1="438" x2="656" y2="438" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
-  <rect x="660" y="418" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="676" y="436" font-size="11" font-weight="700" fill="#991b1b">403 The consumer_name is forbidden</text>
-  <text x="676" y="451" font-size="9.5" fill="#b91c1c">log 阶段由 gw-auth-log 输出（含 consumer 信息）</text>
+  <!-- row 6 GW-SESSION-AFFINITY -->
+  <rect x="138" y="506" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="529" font-size="11" font-weight="700" fill="#065f46">gw-session-affinity（1005）★P2</text>
+  <text x="386" y="529" font-size="10" fill="#047857">Request-Id 粘滞上游 + draining（Redis 映射）</text>
 
-  <rect x="138" y="464" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="487" font-size="11" font-weight="700" fill="#065f46">proxy-rewrite（1008）</text>
-  <text x="320" y="487" font-size="10" fill="#047857">身份头 User-Id / Application-Id；uri / regex_uri 重写</text>
+  <!-- row 7 GW-QUOTA -->
+  <rect x="138" y="550" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="573" font-size="11" font-weight="700" fill="#065f46">gw-quota（1002）★P2</text>
+  <text x="330" y="573" font-size="10" fill="#047857">租户统一配额：HTTP / 流式会话 / WS 共享槽位 + 可选速率</text>
+  <line x1="582" y1="568" x2="656" y2="568" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <rect x="660" y="548" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="676" y="566" font-size="11" font-weight="700" fill="#991b1b">429 quota exceeded（槽位满 / 速率超限）</text>
+  <text x="676" y="581" font-size="9.5" fill="#b91c1c">详见 docs/flow-gw-quota.svg</text>
 
-  <rect x="138" y="508" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="531" font-size="11" font-weight="700" fill="#065f46">gw-limit-req（1001）★P2</text>
-  <text x="340" y="531" font-size="10" fill="#047857">项目 × 服务差异化限流（Redis EVAL 令牌桶）</text>
-  <line x1="582" y1="526" x2="656" y2="526" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
-  <rect x="660" y="506" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="676" y="524" font-size="11" font-weight="700" fill="#991b1b">429 Too many requests（项目×服务配额）</text>
-  <text x="676" y="539" font-size="9.5" fill="#b91c1c">详见 docs/flow-gw-limit-req.svg</text>
+  <!-- row 8 limit-req -->
+  <rect x="138" y="594" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="617" font-size="11" font-weight="700" fill="#065f46">limit-req（1001，内置）</text>
+  <text x="332" y="617" font-size="10" fill="#047857">服务级总闸（key=server_addr，Redis 共享计数）</text>
+  <line x1="582" y1="612" x2="656" y2="612" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <rect x="660" y="592" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="676" y="610" font-size="11" font-weight="700" fill="#991b1b">429 Too many requests（服务总闸）</text>
 
-  <rect x="138" y="552" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="575" font-size="11" font-weight="700" fill="#065f46">limit-req（1001，内置）</text>
-  <text x="332" y="575" font-size="10" fill="#047857">服务级总闸（key=server_addr，Redis 共享计数）</text>
-  <line x1="582" y1="570" x2="656" y2="570" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
-  <rect x="660" y="550" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
-  <text x="676" y="568" font-size="11" font-weight="700" fill="#991b1b">429 Too many requests（服务总闸）</text>
+  <!-- row 9 gw-limit-req -->
+  <rect x="138" y="638" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="661" font-size="11" font-weight="700" fill="#065f46">gw-limit-req（1001，consumer）★P2</text>
+  <text x="396" y="661" font-size="10" fill="#047857">项目×服务差异化 QPS（routes 查表，EVAL 令牌桶）</text>
+  <line x1="582" y1="656" x2="656" y2="656" stroke="#dc2626" stroke-width="1.3" marker-end="url(#arr-red)"/>
+  <rect x="660" y="636" width="380" height="40" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="676" y="654" font-size="11" font-weight="700" fill="#991b1b">429 Too many requests（项目×服务 QPS）</text>
 
-  <rect x="138" y="596" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
-  <text x="152" y="619" font-size="11" font-weight="700" fill="#065f46">prometheus</text>
-  <text x="260" y="619" font-size="10" fill="#047857">按 route 记录状态码 / 延迟指标 → :9091 暴露</text>
+  <!-- row 10 prometheus -->
+  <rect x="138" y="682" width="444" height="36" rx="6" fill="#ecfdf5" stroke="#34d399"/>
+  <text x="152" y="705" font-size="11" font-weight="700" fill="#065f46">prometheus</text>
+  <text x="260" y="705" font-size="10" fill="#047857">按 route 记录状态码 / 延迟指标 → :9091 暴露</text>
 
-  <text x="138" y="658" font-size="10" fill="#64748b">说明：插件按 priority 数值从大到小执行；命中短路状态码（401/403/429/200 预检）后不再执行后续插件与上游</text>
+  <text x="138" y="736" font-size="9.5" fill="#64748b">说明：插件按 priority 数值从大到小执行；命中短路状态码（401/403/429/200 预检）后不再执行后续插件与上游；log 阶段仍执行（日志/指标/异步释放）</text>
 
-  <line x1="360" y1="676" x2="360" y2="694" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-  <text x="372" y="690" font-size="10" fill="#475569">全部通过</text>
+  <line x1="360" y1="746" x2="360" y2="764" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="372" y="760" font-size="10" fill="#475569">全部通过</text>
 
-  <rect x="120" y="696" width="480" height="50" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="138" y="716" font-size="12" font-weight="700" fill="#0f172a">③ 转发到 upstream（mock-upstream :8080）</text>
-  <text x="138" y="734" font-size="10.5" fill="#475569">承载：重写后的 path + 注入的身份头（User-Id / Application-Id）</text>
+  <rect x="120" y="766" width="480" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="138" y="786" font-size="12" font-weight="700" fill="#0f172a">③ 转发到 upstream（mock-upstream :8080 / mock-upstream-b :8080）</text>
+  <text x="138" y="803" font-size="10.5" fill="#475569">承载：重写后的 path + 注入的身份头；流式路由由 gw-session-affinity 覆盖到选中节点</text>
 
-  <line x1="360" y1="746" x2="360" y2="762" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="360" y1="814" x2="360" y2="828" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="120" y="830" width="480" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="138" y="850" font-size="12" font-weight="700" fill="#0f172a">④ 上游响应返回客户端</text>
+  <text x="138" y="866" font-size="10.5" fill="#475569">cors 补 Access-Control-* 头；WS 升级后进入长连接透传</text>
 
-  <rect x="120" y="764" width="480" height="48" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
-  <text x="138" y="784" font-size="12" font-weight="700" fill="#0f172a">④ 上游响应返回客户端</text>
-  <text x="138" y="802" font-size="10.5" fill="#475569">cors 插件补充 Access-Control-* 响应头（如已启用）</text>
+  <line x1="360" y1="874" x2="360" y2="888" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+  <rect x="120" y="890" width="480" height="50" rx="8" fill="#faf7ff" stroke="#c4b5fd"/>
+  <text x="138" y="910" font-size="12" font-weight="700" fill="#5b21b6">⑤ log 阶段（所有请求，含被短路请求；WS 在连接关闭时触发）</text>
+  <text x="138" y="927" font-size="10" fill="#7c3aed">gw-auth-log 输出 401/403 JSON；gw-quota 释放 HTTP/WS 槽位（timer）；prometheus 记录指标</text>
 
-  <line x1="360" y1="812" x2="360" y2="828" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
-
-  <rect x="120" y="830" width="480" height="54" rx="8" fill="#faf7ff" stroke="#c4b5fd"/>
-  <text x="138" y="850" font-size="12" font-weight="700" fill="#5b21b6">⑤ log 阶段（所有请求结束后执行，含被短路的请求）</text>
-  <text x="138" y="868" font-size="10.5" fill="#7c3aed">gw-auth-log：仅 401/403 输出单行脱敏 JSON；prometheus：记录状态码/延迟指标</text>
-
-  <!-- right bottom notes -->
-  <rect x="1080" y="600" width="272" height="270" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+  <rect x="1080" y="600" width="280" height="300" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
   <text x="1096" y="626" font-size="12" font-weight="700" fill="#334155">读图要点</text>
   <text x="1096" y="652" font-size="10.5" fill="#475569">· 短路：任一插件返回状态码</text>
-  <text x="1096" y="670" font-size="10.5" fill="#475569">  即终止后续插件与上游</text>
+  <text x="1096" y="670" font-size="10.5" fill="#475569">　即终止后续插件与上游</text>
   <text x="1096" y="692" font-size="10.5" fill="#475569">· log 阶段仍会执行（日志/指标）</text>
-  <text x="1096" y="714" font-size="10.5" fill="#475569">· gw-auth-log 在 rewrite 先做</text>
-  <text x="1096" y="732" font-size="10.5" fill="#475569">  脱敏快照，log 阶段按状态码输出</text>
-  <text x="1096" y="754" font-size="10.5" fill="#475569">· 两层限流：</text>
-  <text x="1096" y="772" font-size="10.5" fill="#475569">  gw-limit-req（consumer，项目×服务）</text>
-  <text x="1096" y="790" font-size="10.5" fill="#475569">  limit-req（route，服务总闸）</text>
-  <text x="1096" y="812" font-size="10.5" fill="#475569">· 路由匹配未命中 → 404 直接返回</text>
-  <text x="1096" y="834" font-size="10.5" fill="#475569">· 控制面见 docs/architecture.svg</text>
-  <text x="1096" y="856" font-size="10.5" fill="#475569">· 插件细节见 docs/flow-gw-limit-req.svg</text>
+  <text x="1096" y="714" font-size="10.5" fill="#475569">· 三层限流：</text>
+  <text x="1096" y="732" font-size="10.5" fill="#475569">　gw-quota：租户共享额度（槽位）</text>
+  <text x="1096" y="750" font-size="10.5" fill="#475569">　gw-limit-req：项目×服务 QPS</text>
+  <text x="1096" y="768" font-size="10.5" fill="#475569">　limit-req：服务级总闸</text>
+  <text x="1096" y="790" font-size="10.5" fill="#475569">· consumer 级插件（gw-*）对</text>
+  <text x="1096" y="808" font-size="10.5" fill="#475569">　同一租户所有路由生效</text>
+  <text x="1096" y="830" font-size="10.5" fill="#475569">· 详细流程：</text>
+  <text x="1096" y="848" font-size="10" fill="#64748b">flow-gw-quota.svg / flow-gw-limit-req.svg</text>
+  <text x="1096" y="866" font-size="10" fill="#64748b">architecture.svg（整体架构）</text>
 </svg>
