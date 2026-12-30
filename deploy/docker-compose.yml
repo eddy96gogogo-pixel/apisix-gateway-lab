@@ -61,6 +61,14 @@ services:
       - "8080:8080"
     networks: [gateway-lab]
 
+  mock-upstream-b:
+    build: ../mock-upstream
+    environment:
+      NODE_NAME: mock-b
+    ports:
+      - "8081:8080"
+    networks: [gateway-lab]
+
   prometheus:
     image: prom/prometheus:v2.55.1
     volumes:

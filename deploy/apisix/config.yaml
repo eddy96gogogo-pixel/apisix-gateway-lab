@@ -21,6 +21,7 @@ deployment:
 plugins:
   - gw-auth-log
   - gw-limit-req
+  - gw-session-affinity
   - key-auth
   - consumer-restriction
   - proxy-rewrite

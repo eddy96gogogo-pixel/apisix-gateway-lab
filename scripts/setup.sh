@@ -19,6 +19,7 @@ OUTSIDER_API_KEY="${OUTSIDER_API_KEY:-outsider-key-999}"
 
 TARGET_HOST="${TARGET_HOST:-mock-upstream}"
 TARGET_PORT="${TARGET_PORT:-8080}"
+MOCK_B_TARGET="${MOCK_B_TARGET:-mock-upstream-b:8080}"
 
 LIMIT_RATE="${LIMIT_RATE:-2}"
 REDIS_HOST="${REDIS_HOST:-redis}"
@@ -179,6 +180,36 @@ put "/routes/demo-limited" "{
       \"redis_port\":${REDIS_PORT},
       \"redis_database\":${REDIS_DATABASE},
       \"redis_timeout\":${REDIS_TIMEOUT}
+    },
+    \"prometheus\":{}
+  }
+}"
+
+
+# --- Route 5: session affinity (sticky by Request-Id + draining) -----------
+put "/routes/demo-stream" "{
+  \"name\":\"demo-stream\",
+  \"uri\":\"/stream\",
+  \"methods\":[\"POST\"],
+  \"upstream_id\":\"echo-upstream\",
+  \"plugins\":{
+    \"key-auth\":{\"header\":\"X-API-KEY\",\"hide_credentials\":true},
+    \"consumer-restriction\":{\"whitelist\":[\"${PROJECT_ID}\",\"${PROJECT_B_ID}\"]},
+    \"gw-session-affinity\":{
+      \"nodes\":[\"${TARGET_HOST}:${TARGET_PORT}\",\"${MOCK_B_TARGET}\"],
+      \"hash_header\":\"Request-Id\",
+      \"sequence_header\":\"Sequence-Id\",
+      \"start_seq\":1,
+      \"skip_seq\":-1,
+      \"session_ttl_ms\":60000,
+      \"policy\":\"redis\",
+      \"redis_host\":\"${REDIS_HOST}\",
+      \"redis_port\":${REDIS_PORT},
+      \"redis_database\":${REDIS_DATABASE},
+      \"redis_timeout\":500,
+      \"redis_keepalive_timeout\":10000,
+      \"redis_keepalive_pool\":100,
+      \"degrade_to_local\":true
     },
     \"prometheus\":{}
   }
