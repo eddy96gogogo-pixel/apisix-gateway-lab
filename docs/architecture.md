@@ -19,6 +19,9 @@
 | APISIX Admin API（宿主 9180/9181/9182 分别对应 apisix-1/2/3） | 管理面接口，需要 `X-API-KEY: lab-admin-key`（见 `deploy/apisix/config.yaml`）；写任一实例即写 etcd，所有实例热加载 |
 | etcd 集群（3 节点 `:2379`，quorum 2/3） | 所有网关配置的存储中心；Admin API 写这里，APISIX 实例 watch 变更并**热加载到内存**（无需重启）；单节点故障仍可读写 |
 
+> 配套独立配置项目：`gateway-config`（FastAPI + SQLite，管理页/API/CLI 通过 Admin API 同步与对账），仓库：https://github.com/eddy96gogogo-pixel/gateway-config
+>
+
 ### 1.2 数据面（业务请求）
 
 ```
@@ -126,8 +129,8 @@ APISIX 网关（数据面 :9080，3 实例无状态；共享 etcd 配置 + Redis
 
 ## 4. 实现状态摘要
 
-- 已实现（P0–P3）：11 容器高可用环境（3×APISIX + Nginx LB + 3 节点 etcd + Redis + 2 mock + Prometheus）、6 条示例路由、4 个自研插件（gw-auth-log / gw-limit-req / gw-session-affinity / gw-quota）、7 个测试脚本（含 HA-1~HA-9）、泄露审计 + CI。
-- 待实现：P4 独立配置项目、P5 压测收尾（见 §8 路线图）。
+- 已实现（P0–P5）：11 容器高可用环境（3×APISIX + Nginx LB + 3 节点 etcd + Redis + 2 mock + Prometheus）、6 条示例路由、4 个自研插件（gw-auth-log / gw-limit-req / gw-session-affinity / gw-quota）、7 个测试脚本（含 HA-1~HA-9）、泄露审计 + CI、独立配置项目 gateway-config（P4，另一仓库）、压测基线报告（P5）。
+- 全部阶段已完成（见 §8 路线图）。
 - 插件细节见 `plugins/<name>/README.md`；验证命令见 §5 与 `tests/`。
 
 ---
@@ -323,6 +326,23 @@ python3 tests/ha_test.py
 
 ---
 
+### 5.13 压测基线
+
+`bash scripts/loadtest.sh` 会临时创建 `/load/noauth` 与 `/load/auth` 两条路由，用 `ab` 经 LB 压测（结束自动删除）。结果、瓶颈与容量换算见 `docs/loadtest-report.md`。
+
+本机共享 VM 最终基线（3 实例 + LB + Python mock 上游）：
+
+| 场景 | 并发 | RPS | P99 | Failed |
+|---|---|---|---|---|
+| /load/noauth | c=50 | 2788.78 | 30 ms | 0 |
+| /load/auth（key-auth+白名单+rewrite） | c=50 | 2789.49 | 21 ms | 0 |
+| /load/noauth | c=100 | 2755.59 | 50 ms | 0 |
+| /load/auth | c=100 | 2567.97 | 45 ms | 0 |
+
+> 观察：mock 上游 backlog（Python 默认 5 → 改 128）与 amd64 镜像模拟会把吞吐压到几十~几百 rps；换 arm64 镜像后稳定 ~2.7k rps。Redis 单分片令牌桶 EVAL 约 20.6 万 ops/s；10 万 QPS 需按报告规划 2~3 个 Redis 主分片 + 10~12 台 APISIX。
+
+---
+
 ## 6. 目录结构
 
 ```
@@ -340,7 +360,8 @@ apisix_gateway/
 │   ├── flow-overall.svg          # 请求处理完整流程图
 │   ├── flow-gw-limit-req.svg     # gw-limit-req 详细流程图
 │   ├── flow-gw-quota.svg         # gw-quota 详细流程图
-│   └── ha-deployment.svg         # P3 高可用部署与故障切换图
+│   ├── ha-deployment.svg         # P3 高可用部署与故障切换图
+│   └── loadtest-report.md         # P5 压测基线报告
 ├── mock-upstream/                # 回显上游（HTTP echo + sleep 参数 + WS echo）
 ├── plugins/
 │   ├── apisix/plugins/           # 自研 Lua 插件源码（APISIX 模块路径）
@@ -355,6 +376,7 @@ apisix_gateway/
 │   └── gw-quota/README.md
 ├── scripts/
 │   ├── setup.sh                  # 初始化 Consumer / Credential / Upstream / 6 条 Route
+│   ├── loadtest.sh               # 经 LB 压测基线（临时路由 /load/noauth · /load/auth）
 │   └── audit_leaks.sh            # 泄露审计
 ├── tests/
 │   ├── lib.sh                    # 测试公共 helper（pass/fail/rcli/redis_del_pattern/burst_codes）
@@ -397,8 +419,8 @@ apisix_gateway/
 | P1 | 核心功能：key-auth、consumer-restriction 白名单 403、proxy-rewrite（头注入 + uri/regex_uri）、CORS、limit-req 429、Prometheus | 已完成 |
 | P2 | 自研插件：`gw-auth-log`、`gw-limit-req`、`gw-session-affinity`、`gw-quota`（统一配额，合并 WS 统计）＋ 测试与流程图 | 已完成 |
 | P3 | 高可用：3×APISIX + Nginx LB + 3 节点 etcd + HA-1~HA-9（LB 分发 / 实例故障切换 / 配置一致 / 跨实例限流·会话·配额 / Redis 降级 / etcd 单点故障） | 已完成 |
-| P4 | 独立「网关配置」项目（`gateway-config` 仓库） | 未开始 |
-| P5 | 文档、压测与收尾 | 未开始 |
+| P4 | 独立「网关配置」项目 `gateway-config`（FastAPI + SQLite + 页面/API/CLI，Admin API 同步/prune；另一仓库） | 已完成 |
+| P5 | 压测基线（`docs/loadtest-report.md` + `scripts/loadtest.sh`）、文档收尾、最终审计 | 已完成 |
 
 ---
 
@@ -408,6 +430,7 @@ apisix_gateway/
 - Prometheus 需要 **arm64** 镜像（amd64 镜像在本机 x86 模拟下 Go runtime 崩溃）；本地已把 arm64 镜像打 tag 为 `docker.io/prom/prometheus:v2.55.1`。
 - Podman 虚拟机可能随会话结束被回收；执行前先 `podman machine start`。
 - `mock-upstream` 代码变更后需重建镜像（必要时先 `docker rmi` 本地镜像），否则容器仍跑旧代码。
-- Nginx 镜像本地从可达镜像源拉取后打标 `docker.io/library/nginx:1.27-alpine`（1.27.3+ 开源支持 upstream resolve）。
+- Nginx / Python 镜像本地从可达镜像源（docker.m.daocloud.io）拉取 arm64 版本并打标 `docker.io/library/nginx:1.27-alpine`、`docker.io/library/python:3.12-slim`（1.27.3+ 开源支持 upstream resolve）；amd64 模拟会把压测吞吐压低 ~6 倍。
+- mock-upstream 的 `EchoServer` 将 `request_queue_size` 设为 128（默认 5），否则并发压测（c=100）时连接排队超时。
 - Podman 下容器 stop/start 可能更换容器 IP：LB 通过动态 DNS（`resolve`）刷新，必要时 `nginx -s reload`；Redis 故障演练用 `pause/unpause`（保留 DNS/IP）。
 - 旧单实例环境升级到 3 节点 etcd 需 `docker compose down -v` 清理旧数据卷再启动。

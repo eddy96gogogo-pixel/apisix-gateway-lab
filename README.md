@@ -27,6 +27,8 @@ bash tests/smoke_test.sh
 - 架构图 / 流程图：`docs/architecture.svg`、`docs/flow-overall.svg`、`docs/flow-gw-quota.svg`、`docs/flow-gw-limit-req.svg`
 - 插件详细说明：`plugins/<name>/README.md`
 - 测试脚本：`tests/`（公共 helper 在 `tests/lib.sh`）
+- 压测基线报告：`docs/loadtest-report.md`（复现：`bash scripts/loadtest.sh`）
+- 配套配置项目：`gateway-config`（https://github.com/eddy96gogogo-pixel/gateway-config）
 
 ## 路线图
 

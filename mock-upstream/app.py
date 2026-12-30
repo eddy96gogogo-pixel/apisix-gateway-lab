@@ -132,6 +132,11 @@ class EchoHandler(BaseHTTPRequestHandler):
         pass
 
 
+class EchoServer(ThreadingHTTPServer):
+    daemon_threads = True
+    request_queue_size = 128
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", "8080"))
-    ThreadingHTTPServer(("0.0.0.0", port), EchoHandler).serve_forever()
+    EchoServer(("0.0.0.0", port), EchoHandler).serve_forever()
