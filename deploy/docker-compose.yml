@@ -40,7 +40,7 @@ services:
     networks: [gateway-lab]
 
   apisix:
-    image: apache/apisix:3.11.0-debian
+    image: apache/apisix:3.16.0-debian
     depends_on:
       etcd:
         condition: service_healthy
@@ -63,6 +63,7 @@ services:
 
   prometheus:
     image: prom/prometheus:v2.55.1
+    profiles: ["monitoring"]
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports:

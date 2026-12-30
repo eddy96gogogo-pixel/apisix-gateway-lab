@@ -16,7 +16,13 @@ code=$(curl -s -o /dev/null -w '%{http_code}' "${GATEWAY_URL}${ROUTE_URI}")
 code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-API-KEY: wrong-key" "${GATEWAY_URL}${ROUTE_URI}")
 [[ "$code" == "401" ]] || fail "expected 401 with wrong key, got $code"
 
-body=$(curl -sS -H "X-API-KEY: ${API_KEY}" "${GATEWAY_URL}${ROUTE_URI}")
+# Retry briefly while the mock upstream container is still starting.
+body=""
+for _ in $(seq 1 20); do
+  body=$(curl -sS -m 5 -H "X-API-KEY: ${API_KEY}" "${GATEWAY_URL}${ROUTE_URI}" || true)
+  if echo "$body" | grep -q '"node"'; then break; fi
+  sleep 1
+done
 echo "$body" | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
